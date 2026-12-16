@@ -26,7 +26,9 @@ def auditar(raiz: Path, nombres: Sequence[str]) -> tuple[list[Hallazgo], list[st
         try:
             hallazgos += HERRAMIENTAS[nombre](raiz)
         except HerramientaNoDisponible:
-            omitidas.append(nombre)
+            omitidas.append(f"{nombre} (no instalada)")
+        except RuntimeError as error:
+            omitidas.append(f"{nombre} ({error})")
     return hallazgos, omitidas
 
 
@@ -73,7 +75,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     hallazgos, omitidas = auditar(args.ruta, nombres)
     if omitidas and len(omitidas) == len(nombres):
         print(
-            f"No se pudo ejecutar ninguna herramienta ({', '.join(omitidas)}). "
+            f"No se pudo ejecutar ninguna herramienta: {'; '.join(omitidas)}. "
             "Instálalas o usa la imagen Docker del auditor.",
             file=sys.stderr,
         )

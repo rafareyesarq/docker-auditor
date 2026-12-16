@@ -63,6 +63,10 @@ REGLAS: dict[str, tuple[str, str]] = {
         "Varias instrucciones RUN seguidas.",
         "Únelas cuando tenga sentido para reducir capas.",
     ),
+    "DL3066": (
+        "USER usa un nombre en lugar de un número.",
+        "Usa el UID numérico (p. ej. USER 10001) para que Kubernetes valide runAsNonRoot.",
+    ),
     "DL4006": (
         "RUN con tubería sin 'pipefail'.",
         'Agrega SHELL ["/bin/bash", "-o", "pipefail", "-c"] antes de ese RUN.',

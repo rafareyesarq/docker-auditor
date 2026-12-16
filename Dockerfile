@@ -1,8 +1,8 @@
 # Imagen del auditor con hadolint y Trivy incluidos.
-# Verificar y fijar las últimas versiones estables antes del lanzamiento.
-ARG HADOLINT_VERSION=v2.12.0
-ARG TRIVY_VERSION=0.58.1
-ARG PIP_AUDIT_VERSION=2.7.3
+# Versiones verificadas el 16 dic 2026 (hadolint 2.16.1, Trivy 0.77.0, pip-audit 2.10.1).
+ARG HADOLINT_VERSION=v2.16.1
+ARG TRIVY_VERSION=0.77.0
+ARG PIP_AUDIT_VERSION=2.10.1
 
 FROM hadolint/hadolint:${HADOLINT_VERSION} AS hadolint
 FROM aquasec/trivy:${TRIVY_VERSION} AS trivy
@@ -21,7 +21,7 @@ COPY --from=construir /dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl "pip-audit==${PIP_AUDIT_VERSION}" \
     && rm /tmp/*.whl \
     && useradd --create-home --uid 10001 auditor
-USER auditor
+USER 10001
 WORKDIR /proyecto
 ENTRYPOINT ["auditor"]
 CMD ["revisar", "/proyecto"]

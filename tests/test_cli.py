@@ -42,7 +42,7 @@ def test_avisa_herramientas_no_instaladas(monkeypatch, proyecto, capsys) -> None
     codigo = cli.main(["revisar", str(proyecto), "--formato", "json"])
     datos = json.loads(capsys.readouterr().out)
     assert codigo == 0
-    assert datos["omitidas"] == ["trivy"]
+    assert datos["omitidas"] == ["trivy (no instalada)"]
     assert datos["hallazgos"][0]["severidad"] == "baja"
 
 
@@ -73,3 +73,12 @@ def test_umbral_invalido(proyecto) -> None:  # type: ignore[no-untyped-def]
 def test_error_si_ninguna_herramienta_esta_instalada(monkeypatch, proyecto) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setattr(cli, "HERRAMIENTAS", {"trivy": _no_instalada})
     assert cli.main(["revisar", str(proyecto)]) == 3
+
+
+def test_herramienta_que_falla_se_reporta_y_no_se_calla(monkeypatch, proyecto, capsys) -> None:  # type: ignore[no-untyped-def]
+    def falla(_: Path) -> list[Hallazgo]:
+        raise RuntimeError("trivy falló: no pudo descargar la base de datos")
+
+    monkeypatch.setattr(cli, "HERRAMIENTAS", {"hadolint": _falsa(Severidad.BAJA), "trivy": falla})
+    cli.main(["revisar", str(proyecto)])
+    assert "no pudo descargar la base de datos" in capsys.readouterr().out

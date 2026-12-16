@@ -21,8 +21,9 @@ def ejecutar_comando(binario: str, argumentos: list[str]) -> str:
     if ruta is None:
         raise HerramientaNoDisponible(binario)
     resultado = subprocess.run([ruta, *argumentos], capture_output=True, text=True, check=False)
-    if not resultado.stdout.strip() and resultado.returncode not in (0, 1):
-        raise RuntimeError(f"{binario} falló: {resultado.stderr.strip()}")
+    if not resultado.stdout.strip() and resultado.returncode != 0:
+        ultima = (resultado.stderr.strip().splitlines() or ["sin detalle"])[-1]
+        raise RuntimeError(f"{binario} falló: {ultima[:300]}")
     return resultado.stdout
 
 

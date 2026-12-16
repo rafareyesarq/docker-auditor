@@ -21,7 +21,7 @@ def markdown(hallazgos: list[Hallazgo], omitidas: list[str]) -> str:
     ordenados = priorizar(hallazgos)
     lineas = ["# Reporte del auditor", "", f"**Total:** {len(ordenados)} · {_resumen(ordenados)}"]
     if omitidas:
-        lineas += ["", f"> No se ejecutaron (no instaladas): {', '.join(omitidas)}"]
+        lineas += ["", f"> No se pudieron ejecutar: {'; '.join(omitidas)}"]
     if not ordenados:
         cierre = (
             "Sin hallazgos en las herramientas que sí se ejecutaron."
@@ -57,7 +57,7 @@ def consola(hallazgos: list[Hallazgo], omitidas: list[str]) -> str:
     ordenados = priorizar(hallazgos)
     lineas = [f"Total: {len(ordenados)} · {_resumen(ordenados)}"]
     if omitidas:
-        lineas.append(f"Aviso: no se ejecutaron (no instaladas): {', '.join(omitidas)}")
+        lineas.append(f"Aviso: no se pudieron ejecutar: {'; '.join(omitidas)}")
     for h in ordenados:
         lineas.append(f"[{h.severidad.etiqueta:>7}] {h.herramienta} {h.regla} {h.ubicacion}")
         lineas.append(f"          {h.mensaje}")

@@ -101,3 +101,36 @@ def test_salidas_vacias_no_rompen() -> None:
     assert hadolint.parsear("") == []
     assert trivy.parsear("") == []
     assert pip_audit.parsear("") == []
+
+
+def test_pip_audit_agrupa_por_paquete_sin_duplicados() -> None:
+    texto = json.dumps(
+        {
+            "dependencies": [
+                {
+                    "name": "urllib3",
+                    "version": "1.23",
+                    "vulns": [
+                        {"id": "PYSEC-B", "fix_versions": ["1.26.17", "2.0.6"]},
+                        {"id": "PYSEC-B", "fix_versions": ["1.26.17", "2.0.6"]},
+                        {"id": "PYSEC-A", "fix_versions": ["2.10.0"]},
+                        {"id": "PYSEC-C", "fix_versions": []},
+                    ],
+                },
+            ]
+        }
+    )
+    (unico,) = pip_audit.parsear(texto)
+    assert unico.mensaje == "3 vulnerabilidades conocidas en urllib3 1.23"
+    assert unico.regla == "PYSEC-A (+2)"
+    assert "2.10.0" in unico.recomendacion
+    assert "PYSEC-C" in unico.recomendacion
+
+
+def test_trivy_con_salida_real_de_misconfig() -> None:
+    from pathlib import Path
+
+    texto = (Path(__file__).parent / "datos" / "trivy_misconfig_real.json").read_text()
+    reglas = {h.regla: h for h in trivy.parsear(texto)}
+    assert set(reglas) == {"DS-0002", "DS-0005", "DS-0026"}
+    assert reglas["DS-0002"].severidad is Severidad.ALTA
