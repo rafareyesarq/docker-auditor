@@ -1,0 +1,30 @@
+name: Revisa mi Dockerfile
+description: Pide una revisión pública en la Clínica de Dockerfiles.
+title: "[Clínica] "
+labels: ["clinica"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por participar. **Nunca pegues secretos** (tokens, contraseñas, llaves, URLs internas).
+        Tu Dockerfile podría aparecer en una edición pública de la Clínica.
+  - type: textarea
+    id: dockerfile
+    attributes:
+      label: Tu Dockerfile
+      render: dockerfile
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: ¿Qué hace la aplicación y qué te preocupa?
+  - type: checkboxes
+    id: permisos
+    attributes:
+      label: Permisos
+      options:
+        - label: Autorizo que este Dockerfile se revise y se muestre en público.
+          required: true
+        - label: Confirmo que no contiene secretos ni datos de mi empresa.
+          required: true
